@@ -52,7 +52,7 @@ for LINE in "${LINES[@]}"; do
   # exact folder (a name path can resolve to a new look-alike folder instead).
   if [[ "$DEST" == id:* ]]; then TARGET="gdrive,root_folder_id=${DEST#id:}:"; else TARGET="gdrive:$DEST"; fi
   UP_OK=1
-  rclone copy "$OUT" "$TARGET" --transfers 8 --ignore-existing || { UP_OK=0; echo "UPLOAD_FAILED $NAME" >> drive_error; }
+  rclone copy "$OUT" "$TARGET" --transfers 8 --ignore-existing --exclude "*.part" || { UP_OK=0; echo "UPLOAD_FAILED $NAME" >> drive_error; }
   # Record which Drive folder (id) received the files and how many it now holds.
   if [[ "$DEST" == id:* ]]; then FID="${DEST#id:}"; else
   FID=$(rclone lsjson --stat "gdrive:$DEST" 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("ID","?"))' 2>/dev/null || echo "?"); fi
